@@ -1,0 +1,56 @@
+{% extends "tickets/base.html" %}
+{% block title %}Заявка #{{ ticket.id }}{% endblock %}
+{% block content %}
+<p><a class="tlink" href="{% url 'tickets:list' %}">← к списку</a></p>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+            <h1 style="margin:0 0 6px">#{{ ticket.id }} {{ ticket.title }}</h1>
+            <div class="muted">{{ ticket.service.name }} · владелец {{ ticket.owner.username }}
+                {% if ticket.assignee %}· исполнитель {{ ticket.assignee.username }}{% endif %}</div>
+        </div>
+        <span class="badge s-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+    </div>
+    <p style="margin-top:14px">{{ ticket.description|linebreaksbr }}</p>
+    <div class="muted">Приоритет: <span class="p-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+        · создана {{ ticket.created_at|date:"d.m.Y H:i" }} · изменена {{ ticket.updated_at|date:"d.m.Y H:i" }}</div>
+    <div style="margin-top:14px">
+        {% if can_edit %}<a class="btn secondary" href="{% url 'tickets:edit' ticket.id %}">Редактировать</a>{% endif %}
+        {% if can_change_status %}<a class="btn" href="{% url 'tickets:moderator' %}">Панель модерации</a>{% endif %}
+    </div>
+</div>
+
+{% if ticket.attachments.all %}
+<div class="card">
+    <h3 style="margin-top:0">Вложения</h3>
+    <ul class="muted">{% for a in ticket.attachments.all %}<li>{{ a.file.name }} ({{ a.uploaded_by.username }})</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3 style="margin-top:0">История изменений</h3>
+    {% for h in ticket.history.all %}
+    <div class="muted" style="padding:4px 0;border-bottom:1px solid #f1f3fa">
+        {{ h.changed_at|date:"d.m.Y H:i" }} — {{ h.changed_by.username|default:"система" }}:
+        {{ h.field }} {% if h.old_value %}«{{ h.old_value }}» → {% endif %}«{{ h.new_value }}»
+    </div>
+    {% empty %}<div class="muted">Изменений пока нет.</div>{% endfor %}
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0">Комментарии</h3>
+    {% for c in ticket.comments.all %}
+    <div style="padding:8px 0;border-bottom:1px solid #f1f3fa">
+        <b>{{ c.author.username }}</b> <span class="muted">{{ c.created_at|date:"d.m.Y H:i" }}</span>
+        <div>{{ c.text|linebreaksbr }}</div>
+    </div>
+    {% empty %}<div class="muted">Комментариев нет.</div>{% endfor %}
+
+    <form method="post" style="margin-top:14px">
+        {% csrf_token %}
+        <div class="field">{{ comment_form.text }}</div>
+        <button class="btn" type="submit" name="add_comment">Добавить комментарий</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "tickets/base.html" %}
+{% block title %}Заявки{% endblock %}
+{% block content %}
+<h1>Заявки {% if is_moderator %}<span class="muted">(все)</span>{% else %}<span class="muted">(мои)</span>{% endif %}</h1>
+
+<form class="filters" method="get">
+    <div><label>Статус</label>
+        <select name="status" onchange="this.form.submit()">
+            <option value="">— любой —</option>
+            {% for val,label in statuses %}
+            <option value="{{ val }}" {% if f.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></div>
+    <div><label>Сервис</label>
+        <select name="service" onchange="this.form.submit()">
+            <option value="">— любой —</option>
+            {% for s in services %}
+            <option value="{{ s.id }}" {% if f.service == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select></div>
+    <div><label>Приоритет</label>
+        <select name="priority" onchange="this.form.submit()">
+            <option value="">— любой —</option>
+            {% for val,label in priorities %}
+            <option value="{{ val }}" {% if f.priority == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></div>
+    <a class="btn secondary" href="{% url 'tickets:list' %}">Сбросить</a>
+</form>
+
+<table>
+    <thead><tr><th>#</th><th>Тема</th><th>Сервис</th><th>Владелец</th><th>Приоритет</th><th>Статус</th><th>Изменена</th></tr></thead>
+    <tbody>
+        {% for t in tickets %}
+        <tr>
+            <td>{{ t.id }}</td>
+            <td><a class="tlink" href="{% url 'tickets:detail' t.id %}">{{ t.title }}</a></td>
+            <td>{{ t.service.name }}</td>
+            <td>{{ t.owner.username }}</td>
+            <td class="p-{{ t.priority }}">{{ t.get_priority_display }}</td>
+            <td><span class="badge s-{{ t.status }}">{{ t.get_status_display }}</span></td>
+            <td class="muted">{{ t.updated_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="muted">Заявок нет.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

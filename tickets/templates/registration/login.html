@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><title>Вход — Портал заявок</title>
+    <style>
+        body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:#4338ca;
+               display:flex; align-items:center; justify-content:center; height:100vh; }
+        .box { background:#fff; padding:32px 34px; border-radius:14px; width:320px; box-shadow:0 10px 40px rgba(0,0,0,.2); }
+        h1 { margin:0 0 6px; font-size:20px; }
+        p { margin:0 0 20px; color:#6b7280; font-size:13px; }
+        label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+        input { width:100%; padding:9px 11px; border:1px solid #cfd3e2; border-radius:8px; font-size:14px; }
+        button { width:100%; margin-top:18px; background:#4338ca; color:#fff; border:none; padding:10px;
+                 border-radius:8px; font-size:15px; cursor:pointer; }
+        .err { color:#dc2626; font-size:13px; margin-top:10px; }
+    </style>
+</head>
+<body>
+    <form class="box" method="post">
+        {% csrf_token %}
+        <h1>🗂 Портал заявок</h1>
+        <p>Войдите, чтобы продолжить</p>
+        <label>Логин</label>{{ form.username }}
+        <label>Пароль</label>{{ form.password }}
+        {% if form.errors %}<div class="err">Неверный логин или пароль.</div>{% endif %}
+        <button type="submit">Войти</button>
+    </form>
+</body>
+</html>

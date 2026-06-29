@@ -1,0 +1,71 @@
+{% load tickets_extras %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Портал заявок{% endblock %}</title>
+    <style>
+        :root { --accent:#4338ca; --bg:#f4f5fb; --line:#e3e6f0; --muted:#6b7280; }
+        * { box-sizing:border-box; }
+        body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:#1f2430; }
+        header { background:var(--accent); color:#fff; padding:0 28px; display:flex; align-items:center;
+                 justify-content:space-between; height:58px; }
+        header .brand { font-weight:700; font-size:17px; }
+        header nav a { color:#dfe2ff; text-decoration:none; margin-left:18px; font-size:14px; }
+        header nav a:hover { color:#fff; }
+        header .user { font-size:13px; opacity:.9; }
+        main { max-width:980px; margin:24px auto; padding:0 16px; }
+        h1 { font-size:22px; margin:0 0 18px; }
+        .msg { padding:10px 14px; border-radius:8px; margin-bottom:14px; font-size:14px; }
+        .msg.success { background:#e7f7ee; color:#13794a; border:1px solid #b6e6cd; }
+        .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px;
+                margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+        table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden;
+                border:1px solid var(--line); }
+        th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted);
+             padding:10px 12px; background:#fafbff; border-bottom:1px solid var(--line); }
+        td { padding:10px 12px; border-bottom:1px solid #f1f3fa; font-size:14px; }
+        tr:last-child td { border-bottom:none; }
+        a.tlink { color:var(--accent); text-decoration:none; font-weight:600; }
+        .badge { display:inline-block; padding:2px 10px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; }
+        .s-new{background:#2563eb;} .s-in_progress{background:#0891b2;} .s-on_hold{background:#d97706;}
+        .s-resolved{background:#16a34a;} .s-closed{background:#6b7280;} .s-rejected{background:#dc2626;}
+        .p-low{color:#16a34a;} .p-medium{color:#2563eb;} .p-high{color:#d97706;} .p-critical{color:#dc2626;font-weight:700;}
+        .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
+        .filters label { font-size:12px; color:var(--muted); display:block; margin-bottom:3px; }
+        select, input[type=text], textarea { padding:7px 10px; border:1px solid #cfd3e2; border-radius:8px;
+                font-size:14px; font-family:inherit; }
+        .btn { display:inline-block; background:var(--accent); color:#fff; border:none; padding:8px 16px;
+               border-radius:8px; font-size:14px; cursor:pointer; text-decoration:none; }
+        .btn.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+        .muted { color:var(--muted); font-size:13px; }
+        .field { margin-bottom:12px; }
+        .field label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+        .field input, .field select, .field textarea { width:100%; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">🗂 Портал заявок</div>
+        {% if user.is_authenticated %}
+        <nav>
+            <a href="{% url 'tickets:list' %}">Заявки</a>
+            <a href="{% url 'tickets:create' %}">Создать</a>
+            {% if user|is_moderator %}<a href="{% url 'tickets:moderator' %}">Модерация</a>{% endif %}
+            <a href="/api/tickets/">API</a>
+            {% if user.is_staff %}<a href="/admin/">Админка</a>{% endif %}
+        </nav>
+        <span class="user">{{ user.username }} · {{ user.profile.get_role_display }}
+            <form action="{% url 'logout' %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:#fff;cursor:pointer;padding:0;font:inherit;text-decoration:underline">выход</button>
+            </form>
+        {% endif %}
+    </header>
+    <main>
+        {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

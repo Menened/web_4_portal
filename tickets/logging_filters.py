@@ -1,0 +1,10 @@
+"""Фильтр логирования: добавляет request_id в каждую запись."""
+import logging
+
+from .request_context import get_request_id
+
+
+class RequestIDFilter(logging.Filter):
+    def filter(self, record):
+        record.request_id = get_request_id()
+        return True

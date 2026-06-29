@@ -1,0 +1,31 @@
+{% extends "tickets/base.html" %}
+{% load tickets_extras %}
+{% block title %}Панель модератора{% endblock %}
+{% block content %}
+<h1>Панель модератора</h1>
+<p class="muted">Открытые заявки, требующие внимания. Можно сменить статус, приоритет и исполнителя.</p>
+
+{% for t in tickets %}
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+        <div>
+            <a class="tlink" href="{% url 'tickets:detail' t.id %}">#{{ t.id }} {{ t.title }}</a>
+            <div class="muted">{{ t.service.name }} · {{ t.owner.username }} · изменена {{ t.updated_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        <span class="badge s-{{ t.status }}">{{ t.get_status_display }}</span>
+    </div>
+    <form method="post" class="filters" style="margin:0">
+        {% csrf_token %}
+        <input type="hidden" name="ticket_id" value="{{ t.id }}">
+        {% with f=forms|dictkey:t.id %}
+        <div><label>Статус</label>{{ f.status }}</div>
+        <div><label>Приоритет</label>{{ f.priority }}</div>
+        <div><label>Исполнитель</label>{{ f.assignee }}</div>
+        {% endwith %}
+        <button class="btn" type="submit">Применить</button>
+    </form>
+</div>
+{% empty %}
+<div class="card muted">Нет открытых заявок.</div>
+{% endfor %}
+{% endblock %}
